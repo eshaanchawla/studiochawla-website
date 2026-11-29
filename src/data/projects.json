@@ -1,0 +1,55 @@
+[
+  { "slug": "timber-and-stone-villa", "title": "Timber and Stone Villa", "discipline": "architecture", "division": "residential", "featured": true,
+    "cover": "arch-residential-01", "images": ["arch-residential-01", "arch-residential-06", "arch-residential-03"] },
+  { "slug": "courtyard-pavilion-house", "title": "Courtyard Pavilion House", "discipline": "architecture", "division": "residential", "featured": false,
+    "cover": "arch-residential-02", "images": ["arch-residential-02", "arch-residential-05"] },
+  { "slug": "rooftop-pergola-terrace", "title": "Rooftop Pergola Terrace", "discipline": "architecture", "division": "residential", "featured": false,
+    "cover": "arch-residential-04", "images": ["arch-residential-04"] },
+  { "slug": "urban-townhouse", "title": "Urban Townhouse", "discipline": "architecture", "division": "residential", "featured": false,
+    "cover": "arch-residential-07", "images": ["arch-residential-07"] },
+
+  { "slug": "terraced-urban-block", "title": "Terraced Urban Block", "discipline": "architecture", "division": "commercial", "featured": true,
+    "cover": "arch-commercial-01", "images": ["arch-commercial-01", "arch-commercial-05"] },
+  { "slug": "white-fluted-midrise", "title": "White Fluted Midrise", "discipline": "architecture", "division": "commercial", "featured": false,
+    "cover": "arch-commercial-03", "images": ["arch-commercial-03"] },
+  { "slug": "arched-boutique-storefront", "title": "Arched Boutique Storefront", "discipline": "architecture", "division": "commercial", "featured": false,
+    "cover": "arch-commercial-04", "images": ["arch-commercial-04", "arch-commercial-02"] },
+
+  { "slug": "brick-campus", "title": "Brick Campus", "discipline": "architecture", "division": "educational", "featured": true,
+    "cover": "arch-educational-03", "images": ["arch-educational-03", "arch-educational-02", "arch-educational-04", "arch-educational-01", "arch-educational-05", "arch-educational-06"] },
+
+  { "slug": "garden-courtyard-restaurant", "title": "Garden Courtyard Restaurant", "discipline": "architecture", "division": "hospitality", "featured": false,
+    "cover": "arch-hospitality-04", "images": ["arch-hospitality-04", "arch-hospitality-01", "arch-hospitality-02", "arch-hospitality-03"] },
+
+  { "slug": "audio-showroom", "title": "Audio Showroom", "discipline": "interiors", "division": "commercial", "featured": false,
+    "cover": "inte-commercial-01", "images": ["inte-commercial-01", "inte-commercial-04", "inte-commercial-02", "inte-commercial-03"] },
+
+  { "slug": "sunken-courtyard-living", "title": "Sunken Courtyard Living", "discipline": "interiors", "division": "residential", "featured": true,
+    "cover": "inte-residential-09", "images": ["inte-residential-09", "inte-residential-03"] },
+  { "slug": "botanical-marble-apartment", "title": "Botanical Marble Apartment", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-02", "images": ["inte-residential-02", "inte-residential-10"] },
+  { "slug": "soft-grey-apartment", "title": "Soft Grey Apartment", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-05", "images": ["inte-residential-05", "inte-residential-07"] },
+  { "slug": "scalloped-headboard-bedroom", "title": "Scalloped Headboard Bedroom", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-01", "images": ["inte-residential-01"] },
+  { "slug": "marble-lounge", "title": "Marble Lounge", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-04", "images": ["inte-residential-04"] },
+  { "slug": "walnut-arch-living-room", "title": "Walnut Arch Living Room", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-06", "images": ["inte-residential-06"] },
+  { "slug": "serene-master-suite", "title": "Serene Master Suite", "discipline": "interiors", "division": "residential", "featured": false,
+    "cover": "inte-residential-08", "images": ["inte-residential-08"] },
+
+  { "slug": "executive-marble-cabin", "title": "Executive Marble Cabin", "discipline": "interiors", "division": "workspaces", "featured": true,
+    "cover": "inte-workspaces-01", "images": ["inte-workspaces-01", "inte-workspaces-06", "inte-workspaces-04"] },
+  { "slug": "glass-lounge-cabin", "title": "Glass Lounge Cabin", "discipline": "interiors", "division": "workspaces", "featured": false,
+    "cover": "inte-workspaces-07", "images": ["inte-workspaces-07", "inte-workspaces-02"] },
+  { "slug": "corporate-reception", "title": "Corporate Reception", "discipline": "interiors", "division": "workspaces", "featured": false,
+    "cover": "inte-workspaces-08", "images": ["inte-workspaces-08", "inte-workspaces-03"] },
+  { "slug": "arched-directors-office", "title": "Arched Director's Office", "discipline": "interiors", "division": "workspaces", "featured": false,
+    "cover": "inte-workspaces-05", "images": ["inte-workspaces-05"] },
+
+  { "slug": "verdant-courtyard-restaurant", "title": "Verdant Courtyard Restaurant", "discipline": "interiors", "division": "hospitality", "featured": true,
+    "cover": "inte-hospitality-05", "images": ["inte-hospitality-05", "inte-hospitality-02", "inte-hospitality-01", "inte-hospitality-04"] },
+  { "slug": "grand-banquet-hall", "title": "Grand Banquet Hall", "discipline": "interiors", "division": "hospitality", "featured": false,
+    "cover": "inte-hospitality-03", "images": ["inte-hospitality-03"] }
+]

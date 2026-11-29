@@ -1,150 +1,212 @@
-import { useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Expand } from 'lucide-react'
-import work from '../data/work.json'
-import ParallaxImage from './ParallaxImage.jsx'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { srcSet } from './ParallaxImage.jsx'
 import Lightbox from './Lightbox.jsx'
 import { scrollToTarget } from '../lib/smoothScroll.js'
+import {
+  CARD_SIZES, DISCIPLINES, coverOf, hrefFor, projectHref, projectsIn, title, useRoute,
+} from '../lib/portfolio.js'
 
-const DISCIPLINES = [
-  { key: 'interiors', label: 'Interiors', cats: ['residential', 'commercial', 'workspaces', 'hospitality'] },
-  { key: 'architecture', label: 'Architecture', cats: ['residential', 'commercial', 'educational', 'hospitality'] },
-]
+const EASE = [0.22, 1, 0.36, 1]
 
-const title = s => s[0].toUpperCase() + s.slice(1)
+// A fixed-ratio, cropped image: every tile in a grid lines up.
+export function Frame({ id, alt = '', sizes = CARD_SIZES, eager = false }) {
+  return (
+    <div className="frame">
+      <img
+        src={`/images/${id}-800.webp`}
+        srcSet={srcSet(id)}
+        sizes={sizes}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    </div>
+  )
+}
 
-// Repeating editorial rhythm: one wide frame, then an offset pair.
-const LAYOUT = [
-  { cls: 'w-full', ratio: '16 / 9', sizes: '100vw', speed: 0.07 },
-  { cls: 'w-wide', ratio: '4 / 3', sizes: '(max-width: 767px) 100vw, 58vw', speed: 0.1 },
-  { cls: 'w-narrow', ratio: '4 / 5', sizes: '(max-width: 767px) 100vw, 38vw', speed: 0.14 },
-]
+function Card({ href, img, name, meta, i = 0, eager }) {
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+      transition={{ duration: 0.9, delay: (i % 2) * 0.08, ease: EASE }}
+    >
+      <a className="card" href={href}>
+        <Frame id={img} eager={eager} />
+        <span className="card-text">
+          <span className="card-name">{name}</span>
+          <span className="meta">{meta}</span>
+        </span>
+        <ArrowUpRight className="card-arrow" size={24} strokeWidth={1.25} aria-hidden="true" />
+      </a>
+    </motion.li>
+  )
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+function Disciplines() {
+  return (
+    <ul className="grid grid-disc">
+      {DISCIPLINES.map((d, i) => {
+        const list = projectsIn(d.key)
+        return (
+          <Card
+            key={d.key}
+            i={i}
+            eager
+            href={hrefFor(d.key)}
+            img={coverOf(list)}
+            name={d.label}
+            meta={`${plural(d.divisions.length, 'division')} · ${plural(list.length, 'project')}`}
+          />
+        )
+      })}
+    </ul>
+  )
+}
+
+function Divisions({ disc }) {
+  return (
+    <ul className="grid">
+      {disc.divisions.map((v, i) => {
+        const list = projectsIn(disc.key, v)
+        return (
+          <Card key={v} i={i} eager href={hrefFor(disc.key, v)} img={coverOf(list)} name={title(v)} meta={plural(list.length, 'project')} />
+        )
+      })}
+    </ul>
+  )
+}
+
+function Projects({ disc, div }) {
+  return (
+    <ul className="grid">
+      {projectsIn(disc.key, div).map((p, i) => (
+        <Card key={p.slug} i={i} href={projectHref(p)} img={p.cover} name={p.title} meta={plural(p.images.length, 'image')} />
+      ))}
+    </ul>
+  )
+}
+
+function Project({ disc, project }) {
+  const [open, setOpen] = useState(null)
+  const items = project.images.map(id => ({ id }))
+
+  // Next project in reading order through this discipline, wrapping round.
+  const all = disc.divisions.flatMap(v => projectsIn(disc.key, v))
+  const next = all[(all.indexOf(project) + 1) % all.length]
+
+  return (
+    <>
+      <ul className="gallery">
+        {items.map((item, i) => (
+          <motion.li
+            key={item.id}
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+            transition={{ duration: 0.8, delay: (i % 2) * 0.08, ease: EASE }}
+          >
+            <button className="shot" onClick={() => setOpen(i)}>
+              <Frame
+                id={item.id}
+                eager={i < 2}
+                alt={`${project.title} by Studio Chawla, image ${i + 1} of ${items.length}. Opens full screen.`}
+              />
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+
+      {next !== project && (
+        <a className="next-cat" href={projectHref(next)}>
+          <span className="meta">Next project</span>
+          <span className="next-cat-title">
+            {next.title}
+            <ArrowRight size={28} strokeWidth={1.25} aria-hidden="true" />
+          </span>
+        </a>
+      )}
+
+      <Lightbox items={items} index={open} label={project.title} onClose={() => setOpen(null)} onIndex={setOpen} />
+    </>
+  )
+}
+
+function Crumbs({ disc, div, project }) {
+  const trail = [
+    { href: hrefFor(), label: 'Work' },
+    disc && { href: hrefFor(disc.key), label: disc.label },
+    div && { href: hrefFor(disc.key, div), label: title(div) },
+    project && { label: project.title },
+  ].filter(Boolean)
+  const back = trail.length > 1 ? trail[trail.length - 2] : null
+
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      {back && (
+        <a className="crumbs-back" href={back.href}>
+          <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span className="sr-only">Back to {back.label}</span>
+        </a>
+      )}
+      <ol>
+        {trail.map((c, i) => (
+          <Fragment key={c.label}>
+            {i > 0 && <li aria-hidden="true" className="crumbs-sep">/</li>}
+            <li>{c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          </Fragment>
+        ))}
+      </ol>
+    </nav>
+  )
+}
 
 export default function Work() {
-  const [d, setD] = useState(0)
-  const [cat, setCat] = useState(DISCIPLINES[0].cats[0])
-  const [open, setOpen] = useState(null)
+  const route = useRoute()
+  const { disc, div, project } = route
 
-  const disc = DISCIPLINES[d]
-  const items = work[disc.key][cat]
-  const heading = `${title(cat)} ${disc.label.toLowerCase()}`
+  // Each step down (or Back) brings the top of the section into view.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    scrollToTarget('.work-head')
+  }, [route.key])
 
-  // The next category in reading order, wrapping into the other discipline.
-  const ci = disc.cats.indexOf(cat)
-  const next = ci < disc.cats.length - 1
-    ? { d, cat: disc.cats[ci + 1] }
-    : { d: (d + 1) % DISCIPLINES.length, cat: DISCIPLINES[(d + 1) % DISCIPLINES.length].cats[0] }
-
-  const chooseDisc = i => {
-    if (i === d) return
-    setD(i)
-    setCat(DISCIPLINES[i].cats[0])
-  }
-
-  // Arrow keys move between the discipline tabs (WAI-ARIA tabs pattern).
-  const onTabKey = e => {
-    const step = { ArrowRight: 1, ArrowLeft: -1, Home: -d, End: DISCIPLINES.length - 1 - d }[e.key]
-    if (step === undefined) return
-    e.preventDefault()
-    const i = (d + step + DISCIPLINES.length) % DISCIPLINES.length
-    chooseDisc(i)
-    document.getElementById(`tab-${DISCIPLINES[i].key}`)?.focus()
-  }
-
-  const goNext = () => {
-    setD(next.d)
-    setCat(next.cat)
-    scrollToTarget('#work-filters')
-  }
+  const heading = project?.title
+    ?? (div ? `${title(div)} ${disc.label.toLowerCase()}` : disc?.label ?? 'Our work')
+  const sub = project
+    ? `${disc.label} · ${title(div)} · ${plural(project.images.length, 'image')}`
+    : div ? 'Choose a project'
+      : disc ? 'Choose a division'
+        : 'Architecture or interiors: where would you like to begin?'
 
   return (
     <section id="work" tabIndex={-1} className="work section" aria-labelledby="work-title">
-      <h2 id="work-title" className="h2">Selected work</h2>
-
-      <div id="work-filters" className="filters">
-        <div className="tabs" role="tablist" aria-label="Discipline" onKeyDown={onTabKey}>
-          {DISCIPLINES.map((x, i) => (
-            <button
-              key={x.key}
-              id={`tab-${x.key}`}
-              role="tab"
-              aria-selected={i === d}
-              aria-controls="work-panel"
-              tabIndex={i === d ? 0 : -1}
-              onClick={() => chooseDisc(i)}
-            >
-              {x.label}
-              {i === d && <motion.span layoutId="tab-line" className="tab-line" transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />}
-            </button>
-          ))}
-        </div>
-
-        <div className="cats" role="group" aria-label={`${disc.label} categories`}>
-          {disc.cats.map(c => (
-            <button key={c} aria-pressed={c === cat} onClick={() => setCat(c)}>
-              <span>{title(c)}</span>
-              <span className="cat-count">
-                {work[disc.key][c].length}<span className="sr-only"> images</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${disc.key}-${cat}`}
-          id="work-panel"
-          role="tabpanel"
-          aria-labelledby={`tab-${disc.key}`}
+          key={route.key}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
-          <div className="panel-head" aria-live="polite">
-            <h3 className="h3">{heading}</h3>
-            <p className="meta">{items.length} images</p>
-          </div>
+          <header className="work-head">
+            {disc && <Crumbs {...route} />}
+            <h2 id="work-title" className="h2" aria-live="polite">{heading}</h2>
+            <p className="meta">{sub}</p>
+          </header>
 
-          <ul className="gallery">
-            {items.map((item, i) => {
-              const l = LAYOUT[i % 3]
-              return (
-                <motion.li
-                  key={item.id}
-                  className={`shot ${l.cls}`}
-                  initial={{ opacity: 0, y: 60 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <button className="shot-btn" onClick={() => setOpen(i)}>
-                    <ParallaxImage
-                      id={item.id}
-                      ratio={l.ratio}
-                      sizes={l.sizes}
-                      speed={l.speed}
-                      alt={`${heading} by Studio Chawla, image ${i + 1} of ${items.length}. Opens a larger view.`}
-                    />
-                    <span className="shot-open" aria-hidden="true"><Expand size={18} strokeWidth={1.5} /></span>
-                  </button>
-                </motion.li>
-              )
-            })}
-          </ul>
-
-          <button className="next-cat" onClick={goNext}>
-            <span className="meta">Next</span>
-            <span className="next-cat-title">
-              {title(next.cat)} {DISCIPLINES[next.d].label.toLowerCase()}
-              <ArrowRight size={28} strokeWidth={1.25} aria-hidden="true" />
-            </span>
-          </button>
+          {project ? <Project disc={disc} project={project} />
+            : div ? <Projects disc={disc} div={div} />
+              : disc ? <Divisions disc={disc} />
+                : <Disciplines />}
         </motion.div>
       </AnimatePresence>
-
-      <Lightbox items={items} index={open} label={heading} onClose={() => setOpen(null)} onIndex={setOpen} />
     </section>
   )
 }
