@@ -1,0 +1,13 @@
+/* Studio Chawla — brand colours
+   Sampled from the master logo (assets/branding/logo/studio_chawla_full_image_8k_no_edits.png). */
+:root {
+  --sc-linen:      #EBE3D8; /* background, paper */
+  --sc-travertine: #D7C8B8; /* stone half of the mark, soft surfaces */
+  --sc-umber:      #7D634C; /* brown half of the mark, accents, links */
+  --sc-espresso:   #3A2A1C; /* vertical line, tagline, secondary text */
+  --sc-ink:        #1E1914; /* wordmark, headings, body text */
+
+  /* Supporting tints (derived, not in the logo) */
+  --sc-taupe:      #8A7B6B; /* muted text on linen */
+  --sc-sand:       #F4EFE8; /* lighter paper for cards / alternate sections */
+}

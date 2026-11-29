@@ -1,0 +1,15 @@
+{
+  "brand": "Studio Chawla",
+  "source": "assets/branding/logo/studio_chawla_full_image_8k_no_edits.png",
+  "core": [
+    { "name": "Linen",      "token": "--sc-linen",      "hex": "#EBE3D8", "rgb": [235, 227, 216], "use": "Background, paper" },
+    { "name": "Travertine", "token": "--sc-travertine", "hex": "#D7C8B8", "rgb": [215, 200, 184], "use": "Stone half of the mark, soft surfaces" },
+    { "name": "Umber",      "token": "--sc-umber",      "hex": "#7D634C", "rgb": [125, 99, 76],   "use": "Brown half of the mark, accents, links" },
+    { "name": "Espresso",   "token": "--sc-espresso",   "hex": "#3A2A1C", "rgb": [58, 42, 28],    "use": "Vertical line, tagline, secondary text" },
+    { "name": "Ink",        "token": "--sc-ink",        "hex": "#1E1914", "rgb": [30, 25, 20],    "use": "Wordmark, headings, body text" }
+  ],
+  "supporting": [
+    { "name": "Taupe", "token": "--sc-taupe", "hex": "#8A7B6B", "rgb": [138, 123, 107], "use": "Muted text on linen" },
+    { "name": "Sand",  "token": "--sc-sand",  "hex": "#F4EFE8", "rgb": [244, 239, 232], "use": "Lighter paper for cards / alternate sections" }
+  ]
+}
