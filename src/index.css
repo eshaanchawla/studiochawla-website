@@ -384,7 +384,11 @@ section[id] { scroll-margin-top: var(--header-h, 64px); }
   transition: border-color 0.3s var(--ease);
 }
 .field textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
-.field input:focus, .field select:focus, .field textarea:focus { border-bottom-color: var(--on-dark); }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-bottom-color: var(--on-dark);
+  box-shadow: 0 1px 0 0 var(--on-dark);
+}
+.field:focus-within label { color: var(--on-dark); }
 .field :focus-visible { outline-offset: 6px; }
 .field.has-error input, .field.has-error textarea { border-bottom-color: var(--error-dark); }
 .field-error { font-size: 0.9375rem; color: var(--error-dark); }

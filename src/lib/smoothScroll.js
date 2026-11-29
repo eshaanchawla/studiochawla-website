@@ -22,9 +22,13 @@ export function initSmoothScroll() {
   }
 }
 
+// Scrolls so `target` sits just below the fixed header.
 export function scrollToTarget(target) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.4 })
-  else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
+  const el = document.querySelector(target)
+  if (!el) return
+  const header = (document.querySelector('.header')?.offsetHeight ?? 0) + 24
+  if (lenis) lenis.scrollTo(el, { duration: 1.4, offset: -header, force: true })
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - header, behavior: 'smooth' })
 }
 
 export function lockScroll(locked) {

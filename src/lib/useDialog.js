@@ -37,7 +37,11 @@ export default function useDialog(open, ref, onClose) {
       cancelAnimationFrame(raf)
       document.removeEventListener('keydown', onKey)
       lockScroll(false)
-      opener?.focus?.()
+      // Return focus to the opener only if nothing outside the dialog took it
+      // (e.g. a menu link that moved focus into the enquiry form).
+      const active = document.activeElement
+      const lost = !active || active === document.body || ref.current?.contains(active)
+      if (lost) opener?.focus?.()
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 }

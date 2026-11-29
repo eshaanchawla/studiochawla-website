@@ -6,11 +6,22 @@ import { scrollToTarget } from '../lib/smoothScroll.js'
 import useDialog from '../lib/useDialog.js'
 import { EMAIL, INSTAGRAM, NAV, PHONE_DISPLAY, PHONE_TEL } from '../lib/contact.js'
 
-export function navTo(e, target) {
+// Where keyboard focus lands for each destination. Enquire goes straight
+// into the form so visitors can start typing.
+const FOCUS = { '#enquire': '#enq-name' }
+// Where the scroll stops: skip the section's top padding so the form sits high.
+const SCROLL = { '#enquire': '.enquire-title' }
+
+export function navTo(e, target, { afterClose = false } = {}) {
   e.preventDefault()
-  scrollToTarget(target)
-  const el = document.querySelector(target)
-  el?.focus({ preventScroll: true })
+  // Focus synchronously inside the tap, otherwise iOS won't raise the keyboard.
+  document.querySelector(FOCUS[target] ?? target)?.focus({ preventScroll: true })
+  if (afterClose) {
+    // wait for the menu to release its scroll lock
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollToTarget(SCROLL[target] ?? target)))
+  } else {
+    scrollToTarget(SCROLL[target] ?? target)
+  }
 }
 
 function MobileMenu({ open, onClose }) {
@@ -19,8 +30,7 @@ function MobileMenu({ open, onClose }) {
 
   const go = (e, href) => {
     onClose()
-    // let the menu release the scroll lock before scrolling
-    requestAnimationFrame(() => navTo(e, href))
+    navTo(e, href, { afterClose: true })
   }
 
   return (
