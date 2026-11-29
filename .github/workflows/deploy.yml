@@ -1,8 +1,10 @@
-name: Deploy to GitHub Pages
+name: Build and deploy
 
+# staging -> build check only, in the Staging environment (live site NOT changed)
+# main    -> build + deploy to studiochawla.com, in the Production environment
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 permissions:
@@ -11,11 +13,26 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
+  staging:
+    if: github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    environment:
+      name: Staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
   build:
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,11 +47,12 @@ jobs:
           path: dist
 
   deploy:
+    if: github.ref_name == 'main'
     needs: build
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: Production
+      url: https://studiochawla.com
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
