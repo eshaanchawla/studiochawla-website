@@ -51,10 +51,10 @@ On the website, use `colors/palette.css` (CSS variables `--sc-*`). For design to
 
 ## Typography — `typography/`
 
-- **Jost** (Light 300 / Regular 400): headings, navigation, body text. It is a clean geometric sans that sits close to the logo lettering. Set headings in spaced capitals.
-- **Cormorant Garamond** (Light 300, Italic): editorial accents, quotes and taglines.
+- **Zodiak** (Light 300 / Regular 400): headings and editorial statements. A high-contrast serif; set it large, in sentence case, with slightly tight tracking.
+- **Switzer** (Regular 400 / Medium 500): body text, navigation, buttons and forms. A Swiss-style grotesk.
 
-Both are free Google Fonts. Styles and the font link are in `typography/typography.css`.
+Both are from Fontshare by the Indian Type Foundry and are free for commercial use. Avoid small, widely tracked all-caps labels. Styles and the font link are in `typography/typography.css`.
 
 Note: the logo wordmark is custom-drawn and is **not** typed in Jost. Always use the logo files for the name; do not retype it.
 

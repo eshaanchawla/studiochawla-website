@@ -1,17 +1,84 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Menu, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { scrollToTarget } from '../lib/smoothScroll.js'
+import useDialog from '../lib/useDialog.js'
+import { EMAIL, INSTAGRAM, NAV, PHONE_DISPLAY, PHONE_TEL } from '../lib/contact.js'
 
 export function navTo(e, target) {
   e.preventDefault()
   scrollToTarget(target)
+  const el = document.querySelector(target)
+  el?.focus({ preventScroll: true })
+}
+
+function MobileMenu({ open, onClose }) {
+  const ref = useRef(null)
+  useDialog(open, ref, onClose)
+
+  const go = (e, href) => {
+    onClose()
+    // let the menu release the scroll lock before scrolling
+    requestAnimationFrame(() => navTo(e, href))
+  }
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          ref={ref}
+          id="mobile-menu"
+          className="menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          initial={{ clipPath: 'inset(0 0 100% 0)' }}
+          animate={{ clipPath: 'inset(0 0 0% 0)' }}
+          exit={{ clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="menu-top">
+            <Logo />
+            <button className="icon-btn" onClick={onClose} aria-label="Close menu">
+              <X size={22} strokeWidth={1.25} />
+            </button>
+          </div>
+
+          <nav aria-label="Mobile" className="menu-nav">
+            <ol>
+              {NAV.map((item, i) => (
+                <motion.li
+                  key={item.href}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 + i * 0.07, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <a href={item.href} onClick={e => go(e, item.href)}>{item.label}</a>
+                </motion.li>
+              ))}
+            </ol>
+          </nav>
+
+          <div className="menu-contact">
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
+            <a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noreferrer">
+              @{INSTAGRAM}<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
 }
 
 export default function Header() {
   const [solid, setSolid] = useState(false)
+  const [menu, setMenu] = useState(false)
   const ref = useRef(null)
 
-  // Publishes the header height so sticky elements can dock beneath it.
+  // Publishes the header height so the page can offset anchors beneath it.
   useEffect(() => {
     const el = ref.current
     const ro = new ResizeObserver(() =>
@@ -22,21 +89,37 @@ export default function Header() {
   }, [])
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.85)
+    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.75)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
-    <header ref={ref} className={`header ${solid ? 'is-solid' : ''}`}>
-      <a href="#top" className="header-logo" onClick={e => navTo(e, '#top')}>
-        <Logo />
-      </a>
-      <nav className="header-nav" aria-label="Primary">
-        <a href="#work" onClick={e => navTo(e, '#work')}>Work</a>
-        <a href="#contact" onClick={e => navTo(e, '#contact')}>Contact</a>
-      </nav>
-    </header>
+    <>
+      <header ref={ref} className={`header ${solid ? 'is-solid' : ''}`}>
+        <a href="#top" className="header-logo" onClick={e => navTo(e, '#top')} aria-label="Studio Chawla, back to top">
+          <Logo />
+        </a>
+
+        <nav className="header-nav" aria-label="Primary">
+          {NAV.slice(0, 2).map(item => (
+            <a key={item.href} href={item.href} onClick={e => navTo(e, item.href)}>{item.label}</a>
+          ))}
+          <a className="btn btn-sm" href="#enquire" onClick={e => navTo(e, '#enquire')}>Enquire</a>
+        </nav>
+
+        <button
+          className="icon-btn menu-toggle"
+          onClick={() => setMenu(true)}
+          aria-label="Open menu"
+          aria-expanded={menu}
+          aria-controls="mobile-menu"
+        >
+          <Menu size={22} strokeWidth={1.25} />
+        </button>
+      </header>
+      <MobileMenu open={menu} onClose={() => setMenu(false)} />
+    </>
   )
 }

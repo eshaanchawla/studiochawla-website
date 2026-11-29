@@ -4,7 +4,7 @@ import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Statement from './components/Statement.jsx'
 import Work from './components/Work.jsx'
-import Contact from './components/Contact.jsx'
+import Enquire, { Footer } from './components/Enquire.jsx'
 import { initSmoothScroll } from './lib/smoothScroll.js'
 
 export default function App() {
@@ -12,13 +12,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main">Skip to content</a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Statement />
         <Work />
-        <Contact />
+        <Enquire />
       </main>
+      <Footer />
     </MotionConfig>
   )
 }

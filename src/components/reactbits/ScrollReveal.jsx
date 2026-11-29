@@ -62,6 +62,7 @@ const paintPiece = (piece, t, look) => {
 const ScrollReveal = ({
   children,
   scrollContainerRef,
+  as: Tag = 'h2',
   enableBlur = true,
   baseOpacity = 0.1,
   baseRotation = 3,
@@ -290,7 +291,8 @@ const ScrollReveal = ({
   ]);
 
   return (
-    <h2 ref={containerRef} className={`scroll-reveal ${containerClassName}`} aria-label={text ?? undefined}>
+    <Tag ref={containerRef} className={`scroll-reveal ${containerClassName}`}>
+      {text !== null && <span className="sr-only">{text}</span>}
       <span
         ref={textRef}
         className={`scroll-reveal-text ${textClassName}`}
@@ -298,7 +300,7 @@ const ScrollReveal = ({
       >
         {splitText ?? children}
       </span>
-    </h2>
+    </Tag>
   );
 };
 
