@@ -1,0 +1,38 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--sc-linen);
+  color: var(--sc-ink);
+  font-family: 'Jost', system-ui, sans-serif;
+  font-weight: 300;
+}
+
+.coming-soon {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.coming-soon h1 { margin: 0; }
+.logo { display: block; width: min(440px, 80vw); height: auto; }
+.rule { width: 60px; height: 1px; background: var(--sc-travertine); margin: 40px auto; }
+
+.coming-soon p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--sc-umber);
+}
+
+.coming-soon footer {
+  position: fixed;
+  bottom: 24px;
+  font-size: 0.75rem;
+  color: var(--sc-taupe);
+  letter-spacing: 0.1em;
+}
